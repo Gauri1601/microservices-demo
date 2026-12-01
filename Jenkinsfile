@@ -70,6 +70,37 @@ pipeline {
                 '''
             }
         }
+        stage('Login to Amazon ECR') {
+            steps {
+                sh '''
+                    aws ecr get-login-password --region ap-south-1 | \
+                    docker login --username AWS --password-stdin \
+                    202518311249.dkr.ecr.ap-south-1.amazonaws.com
+                '''
+            }
+        }
+
+        stage('Push Images to ECR') {
+            steps {
+                sh '''
+                    set -e
+
+                    REGISTRY=202518311249.dkr.ecr.ap-south-1.amazonaws.com
+
+                    docker tag online-boutique-frontend:v1 $REGISTRY/online-boutique-frontend:v1
+                    docker tag online-boutique-productcatalog:v1 $REGISTRY/online-boutique-productcatalog:v1
+                    docker tag online-boutique-cart:v1 $REGISTRY/online-boutique-cart:v1
+                    docker tag online-boutique-currency:v1 $REGISTRY/online-boutique-currency:v1
+                    docker tag online-boutique-recommendation:v1 $REGISTRY/online-boutique-recommendation:v1
+
+                    docker push $REGISTRY/online-boutique-frontend:v1
+                    docker push $REGISTRY/online-boutique-productcatalog:v1
+                    docker push $REGISTRY/online-boutique-cart:v1
+                    docker push $REGISTRY/online-boutique-currency:v1
+                    docker push $REGISTRY/online-boutique-recommendation:v1
+                '''
+            }
+        }
     }
 
     post {
